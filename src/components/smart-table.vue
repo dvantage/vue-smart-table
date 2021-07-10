@@ -1,0 +1,136 @@
+<template>
+  <div class="smart-table" :class="{ 'smart-table--hover': hover, 'smart-table--source': source.length }">
+    <table>
+      <thead v-if="headers" ref="thead">
+        <tr>
+          <th class="smart-table__selector" v-if="selected">
+            <checkbox :model-value="!!selector.length" minus @change="selector.toggleSelectAll($event)" />
+          </th>
+          <template v-for="header in headers">
+            <th :key="header.key">{{ header.label }}</th>
+          </template>
+        </tr>
+      </thead>
+      <tbody v-if="!showEmptyText">
+        <template v-for="(row, i) in source">
+          <tr :key="row[bindKey] || row" :class="{ 'smart-table__navigator': navigation }" @click="navigate($event, row)">
+            <td class="smart-table__selector" v-if="selected">
+              <checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
+            </td>
+            <template v-for="col in headers">
+              <td :key="col.key"><slot :name="col.key" :item="row" :index="i" /></td>
+            </template>
+          </tr>
+        </template>
+      </tbody>
+    </table>
+
+    <transition name="fade">
+      <div class="smart-table__empty" v-if="showEmptyText">
+        {{ textEmpty }}
+      </div>
+    </transition>
+
+    <transition name="fade">
+      <preloader class="smart-table__preloader" :style="{ top: `${theadHeight}px` }" v-if="loading" type="circle" />
+    </transition>
+  </div>
+</template>
+
+<script lang="ts">
+import { PropType } from 'vue';
+import { Component, Model, Prop, Vue, Watch } from "vue-property-decorator";
+import { SmartTableHeader } from '@/interfaces/smart-table.interface';
+import Selector from '@/common/selector';
+import Checkbox from '@/components/checkbox.vue';
+import Preloader from "@/components/preloader.vue";
+
+@Component({
+  components: {
+    Checkbox,
+    Preloader,
+  },
+})
+export default class SmartTable extends Vue {
+  @Model('select', { type: [Array, Object], default: () => null })
+  selected!: any[];
+
+  @Prop({ type: Array as PropType<SmartTableHeader[]>, default: [] })
+  headers!: SmartTableHeader[];
+
+  @Prop({ type: Array, default: () => [] })
+  source!: any[];
+
+  @Prop({ type: Boolean, default: false })
+  hover!: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  loading!: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  navigation!: boolean;
+
+  @Prop({ type: String, default: 'No results' })
+  textEmpty!: string;
+
+  @Prop({ type: String, default: '' })
+  bindKey!: string;
+
+  @Watch('source', { immediate: true })
+  onSourceChange(val: any[]): void {
+    this.selector.setSource(val);
+  }
+
+  @Watch('selected', { immediate: true })
+  onSelectedChange(val: any[]): void {
+    if (val) {
+      this.selector.setSelected(val);
+    }
+  }
+
+  selector: Selector = new Selector({
+    afterSelect: (selected) => {
+      this.$emit('select', selected);
+    },
+  });
+
+  get showEmptyText(): boolean {
+    return !(this.source.length || this.loading);
+  }
+
+  get theadHeight(): number {
+    const elem = this.$refs?.thead as HTMLElement;
+
+    return elem?.clientHeight || 0;
+  }
+
+  navigate(e: Event, item: any) {
+    const selectorsExclude = ['button', 'a', 'label', '.prevent-default'];
+    const nativeElement = this.$el;
+    const stop = this.findBySelector(nativeElement, <Element>e.target, selectorsExclude);
+
+    if (!stop) {
+      this.$emit('navigate', item);
+    }
+  }
+
+  private findBySelector(srcTarget: Element, target: Element, selectors: string | string[]): boolean {
+    const listSelectors = Array.isArray(selectors) ? selectors : [selectors];
+
+    if (target === srcTarget) {
+      return false;
+    }
+
+    for (const selector of listSelectors) {
+      if (!target || target.matches(selector)) {
+        return true;
+      }
+    }
+
+    target = target.parentNode as HTMLElement;
+
+    return this.findBySelector(srcTarget, target, selectors);
+  }
+
+}
+</script>
