@@ -10,7 +10,11 @@
 
   &--hover table {
     tbody tr:hover td {
-      color: $white;
+
+      &, .text-link {
+        color: $white;
+      }
+
       background-color: $colorBlack12;
     }
   }
@@ -47,8 +51,8 @@
       transition: .15s ease-in-out;
       transition-property: background-color, color;
 
-      a {
-        transition: none;
+      &, .text-link {
+        color: $colorGray;
       }
 
       &:first-child {
