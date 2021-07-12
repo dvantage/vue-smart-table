@@ -7,7 +7,9 @@
             <checkbox :model-value="!!selector.length" minus @change="selector.toggleSelectAll($event)" />
           </th>
           <template v-for="header in headers">
-            <th :key="header.key">{{ header.label }}</th>
+            <th :class="{ 'smart-table__fit-content': header.width === 'fit-content' }" :style="{ 'width': header.width }" :key="header.key">
+              {{ header.label }}
+            </th>
           </template>
         </tr>
       </thead>
