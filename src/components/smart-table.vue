@@ -1,37 +1,39 @@
 <template>
   <div class="smart-table" :class="{ 'smart-table--hover': hover, 'smart-table--source': source.length }">
-    <table>
-      <thead v-if="headers" ref="thead">
-        <tr>
-          <th class="smart-table__selector" v-if="selected">
-            <checkbox :model-value="!!selector.length" minus @change="selector.toggleSelectAll($event)" />
-          </th>
-          <template v-for="header in headers">
-            <th :class="{ 'smart-table__fit-content': header.width === 'fit-content' }" :style="{ 'width': header.width }" :key="header.key">
-              {{ header.label }}
+    <div class="smart-table__wrapper" ref="wrapper">
+      <table>
+        <thead v-if="headers" ref="thead">
+          <tr>
+            <th class="smart-table__selector" v-if="selected">
+              <checkbox :model-value="!!selector.length" minus @change="selector.toggleSelectAll($event)" />
             </th>
-          </template>
-        </tr>
-      </thead>
-      <tbody v-if="!showEmptyText">
-        <template v-for="(row, i) in source">
-          <tr :key="row[bindKey] || row" :class="{ 'smart-table__navigator': navigation }" @click="navigate($event, row)">
-            <td class="smart-table__selector" v-if="selected">
-              <checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
-            </td>
-            <template v-for="col in headers">
-              <td :key="col.key"><slot :name="col.key" :item="row" :index="i" /></td>
+            <template v-for="header in headers">
+              <th :class="{ 'smart-table__fit-content': header.width === 'fit-content' }" :style="{ 'width': header.width }" :key="header.key">
+                {{ header.label }}
+              </th>
             </template>
           </tr>
-        </template>
-      </tbody>
-    </table>
+        </thead>
+        <tbody v-if="!showEmptyText">
+          <template v-for="(row, i) in source">
+            <tr :key="row[bindKey] || row" :class="{ 'smart-table__navigator': navigation }" @click="navigate($event, row)">
+              <td class="smart-table__selector" v-if="selected">
+                <checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
+              </td>
+              <template v-for="col in headers">
+                <td :key="col.key"><slot :name="col.key" :item="row" :index="i" /></td>
+              </template>
+            </tr>
+          </template>
+        </tbody>
+      </table>
 
-    <transition name="fade">
-      <div class="smart-table__empty" v-if="showEmptyText">
-        {{ textEmpty }}
-      </div>
-    </transition>
+      <transition name="fade">
+        <div class="smart-table__empty" v-if="showEmptyText">
+          {{ textEmpty }}
+        </div>
+      </transition>
+    </div>
 
     <transition name="fade">
       <preloader class="smart-table__preloader" :style="{ top: `${theadHeight}px` }" v-if="loading" type="circle" />
@@ -81,6 +83,8 @@ export default class SmartTable extends Vue {
   @Watch('source', { immediate: true })
   onSourceChange(val: any[]): void {
     this.selector.setSource(val);
+
+    this.toScrollTop();
   }
 
   @Watch('selected', { immediate: true })
@@ -104,6 +108,12 @@ export default class SmartTable extends Vue {
     const elem = this.$refs?.thead as HTMLElement;
 
     return elem?.clientHeight || 0;
+  }
+
+  toScrollTop(): void {
+    const wrapper = this.$refs.wrapper as HTMLElement;
+
+    wrapper.scrollTop = 0;
   }
 
   navigate(e: Event, item: any) {

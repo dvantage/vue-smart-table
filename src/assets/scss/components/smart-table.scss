@@ -2,7 +2,6 @@
   position: relative;
   display: flex;
   flex-direction: column;
-  overflow: auto;
 
   &:not(&--source) {
     min-height: 200px;
@@ -17,6 +16,13 @@
 
       background-color: $colorBlack12;
     }
+  }
+
+  &__wrapper {
+    overflow: auto;
+    display: flex;
+    flex-direction: column;
+    flex: 1 0 0;
   }
 
   &__selector {
@@ -68,7 +74,9 @@
       }
     }
 
-    thead tr {
+    thead tr,
+    thead th,
+    thead td {
       position: sticky;
       top: 0;
       z-index: 2;
