@@ -7,9 +7,9 @@
     min-height: 200px;
   }
 
-  &--hover table {
-    tbody tr:hover td {
-
+  &__selected,
+  &--hover table tbody tr:hover {
+    td {
       &, .text-link {
         color: $white;
       }

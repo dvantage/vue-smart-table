@@ -16,7 +16,11 @@
         </thead>
         <tbody v-if="!showEmptyText">
           <template v-for="(row, i) in source">
-            <tr :key="row[bindKey] || row" :class="{ 'smart-table__navigator': navigation }" @click="navigate($event, row)">
+            <tr
+              :key="row[bindKey] || row"
+              :class="{ 'smart-table__navigator': navigation, 'smart-table__selected': selector.checkSelect(row) }"
+              @click="navigate($event, row)"
+            >
               <td class="smart-table__selector" v-if="selected">
                 <checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
               </td>
