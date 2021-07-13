@@ -117,7 +117,9 @@ export default class SmartTable extends Vue {
   toScrollTop(): void {
     const wrapper = this.$refs.wrapper as HTMLElement;
 
-    wrapper.scrollTop = 0;
+    if (wrapper) {
+      wrapper.scrollTop = 0;
+    }
   }
 
   navigate(e: Event, item: any) {
