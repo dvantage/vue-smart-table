@@ -4,7 +4,7 @@
     'smart-table--fixed': fixed,
     'smart-table--source': source.length
   }">
-    <div class="smart-table__wrapper" ref="wrapper">
+    <smooth-scrollbar class="smart-table__wrapper" ref="wrapper">
       <table>
         <thead v-if="headers" ref="thead">
           <tr>
@@ -51,7 +51,7 @@
           {{ textEmpty }}
         </div>
       </transition>
-    </div>
+    </smooth-scrollbar>
 
     <transition name="fade">
       <preloader class="smart-table__preloader" :style="{ top: `${theadHeight}px` }" v-if="loading" type="circle" />
@@ -64,11 +64,13 @@ import { PropType } from 'vue';
 import { Component, Model, Prop, Vue, Watch } from "vue-property-decorator";
 import { SmartTableHeader } from '@/interfaces/smart-table.interface';
 import Selector from '@/common/selector';
+import SmoothScrollbar from "@/components/smooth-scrollbar.vue";
 import Checkbox from '@/components/checkbox.vue';
 import Preloader from "@/components/preloader.vue";
 
 @Component({
   components: {
+    SmoothScrollbar,
     Checkbox,
     Preloader,
   },
