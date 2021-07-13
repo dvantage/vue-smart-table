@@ -36,6 +36,20 @@
     display: flex;
     flex-direction: column;
     flex: 1 0 0;
+
+    &[data-simplebar="init"] {
+      overflow: visible;
+
+      .simplebar-wrapper {
+        flex: 1 0 0;
+      }
+
+      .simplebar-content {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+      }
+    }
   }
 
   &__selector {
@@ -94,7 +108,7 @@
       }
     }
 
-    thead tr,
+    //thead tr,
     thead th,
     thead td {
       position: sticky;
@@ -102,6 +116,12 @@
       z-index: 2;
       color: $colorGray7;
       background-color: $colorBlack1;
+    }
+
+    thead tr {
+      //position: sticky;
+      //top: 0;
+      //z-index: 2;
     }
 
     thead th,
