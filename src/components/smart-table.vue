@@ -1,5 +1,9 @@
 <template>
-  <div class="smart-table" :class="{ 'smart-table--hover': hover, 'smart-table--source': source.length }">
+  <div class="smart-table" :class="{
+    'smart-table--hover': hover,
+    'smart-table--fixed': fixed,
+    'smart-table--source': source.length
+  }">
     <div class="smart-table__wrapper" ref="wrapper">
       <table>
         <thead v-if="headers" ref="thead">
@@ -8,8 +12,16 @@
               <checkbox :model-value="!!selector.length" minus @change="selector.toggleSelectAll($event)" />
             </th>
             <template v-for="header in headers">
-              <th :class="{ 'smart-table__fit-content': header.width === 'fit-content' }" :style="{ 'width': header.width }" :key="header.key">
-                {{ header.label }}
+              <th
+                :class="{ 'smart-table__fit-content': header.width === 'fit-content' }"
+                :style="{
+                  'width': header.width !== 'fit-content' ? header.width : null,
+                  'min-width': header.width !== 'fit-content' ? header.width : null
+                }"
+                :key="header.key"
+                :data-key="header.key"
+              >
+                <span>{{ header.label }}</span>
               </th>
             </template>
           </tr>
@@ -25,7 +37,9 @@
                 <checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
               </td>
               <template v-for="col in headers">
-                <td :class="{ 'prevent-default': col.preventDefault }" :key="col.key"><slot :name="col.key" :item="row" :index="i" /></td>
+                <td :class="{ 'prevent-default': col.preventDefault }" :key="col.key">
+                  <slot :name="col.key" :item="row" :index="i" />
+                </td>
               </template>
             </tr>
           </template>
@@ -77,6 +91,9 @@ export default class SmartTable extends Vue {
 
   @Prop({ type: Boolean, default: false })
   navigation!: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  fixed!: boolean;
 
   @Prop({ type: String, default: 'No results' })
   textEmpty!: string;

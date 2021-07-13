@@ -1,3 +1,12 @@
+@mixin smart-table-cell-width($value) {
+  width: $value + 7px + 7px;
+
+  &:last-child,
+  &:first-child {
+    width: $value +7px + 10px;
+  }
+}
+
 .smart-table {
   position: relative;
   display: flex;
@@ -18,6 +27,10 @@
     }
   }
 
+  &--fixed table {
+    table-layout: fixed;
+  }
+
   &__wrapper {
     overflow: auto;
     display: flex;
@@ -33,6 +46,10 @@
   &__selector,
   &__fit-content {
     width: 1px;
+  }
+
+  &--fixed &__selector {
+    width: 33px;
   }
 
   &__navigator {
@@ -53,6 +70,9 @@
   table {
     width: 100%;
     max-width: 100%;
+    border: 0;
+    border-spacing: 0;
+    border-collapse: separate;
 
     th, td {
       vertical-align: middle;
