@@ -21,11 +21,11 @@
               :class="{ 'smart-table__navigator': navigation, 'smart-table__selected': selector.checkSelect(row) }"
               @click="navigate($event, row)"
             >
-              <td class="smart-table__selector" v-if="selected">
+              <td class="smart-table__selector prevent-default" v-if="selected">
                 <checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
               </td>
               <template v-for="col in headers">
-                <td :key="col.key"><slot :name="col.key" :item="row" :index="i" /></td>
+                <td :class="{ 'prevent-default': col.preventDefault }" :key="col.key"><slot :name="col.key" :item="row" :index="i" /></td>
               </template>
             </tr>
           </template>
