@@ -1,10 +1,13 @@
 <template>
-  <div class="smart-table" :class="{
-    'smart-table--hover': hover,
-    'smart-table--fixed': fixed,
-    'smart-table--source': source.length
-  }">
-    <simplebar class="smart-table__wrapper" ref="wrapper">
+  <div
+    class="smart-table"
+    :class="{
+      'smart-table--hover': hover,
+      'smart-table--fixed': fixed,
+      'smart-table--source': source.length,
+    }"
+  >
+    <scrollbar class="smart-table__wrapper" ref="wrapper">
       <table>
         <thead v-if="headers" ref="thead">
           <tr>
@@ -15,8 +18,8 @@
               <th
                 :class="{ 'smart-table__fit-content': header.width === 'fit-content' }"
                 :style="{
-                  'width': header.width !== 'fit-content' ? header.width : null,
-                  'min-width': header.width !== 'fit-content' ? header.width : null
+                  width: header.width !== 'fit-content' ? header.width : null,
+                  'min-width': header.width !== 'fit-content' ? header.width : null,
                 }"
                 :key="header.key"
                 :data-key="header.key"
@@ -51,7 +54,7 @@
           {{ textEmpty }}
         </div>
       </transition>
-    </simplebar>
+    </scrollbar>
 
     <transition name="fade">
       <preloader class="smart-table__preloader" :style="{ top: `${theadHeight}px` }" v-if="loading" type="circle" />
@@ -61,17 +64,16 @@
 
 <script lang="ts">
 import { PropType } from 'vue';
-import { Component, Model, Prop, Vue, Watch } from "vue-property-decorator";
+import { Component, Model, Prop, Vue, Watch } from 'vue-property-decorator';
 import { SmartTableHeader } from '@/interfaces/smart-table.interface';
 import Selector from '@/common/selector';
-// @ts-ignore
-import simplebar from 'simplebar-vue';
+import Scrollbar from '@/components/scrollbar.vue';
 import Checkbox from '@/components/checkbox.vue';
-import Preloader from "@/components/preloader.vue";
+import Preloader from '@/components/preloader.vue';
 
 @Component({
   components: {
-    simplebar,
+    Scrollbar,
     Checkbox,
     Preloader,
   },
@@ -142,10 +144,10 @@ export default class SmartTable extends Vue {
     }
   }
 
-  navigate(e: Event, item: any) {
+  navigate(e: Event, item: unknown): void {
     const selectorsExclude = ['button', 'a', 'label', '.prevent-default'];
     const nativeElement = this.$el;
-    const stop = this.findBySelector(nativeElement, <Element>e.target, selectorsExclude);
+    const stop = this.findBySelector(nativeElement, e.target as Element, selectorsExclude);
 
     if (!stop) {
       this.$emit('navigate', item);
@@ -159,16 +161,16 @@ export default class SmartTable extends Vue {
       return false;
     }
 
+    // eslint-disable-next-line no-restricted-syntax
     for (const selector of listSelectors) {
       if (!target || target.matches(selector)) {
         return true;
       }
     }
 
-    target = target.parentNode as HTMLElement;
+    const parentTarget = target.parentNode as HTMLElement;
 
-    return this.findBySelector(srcTarget, target, selectors);
+    return this.findBySelector(srcTarget, parentTarget, selectors);
   }
-
 }
 </script>
