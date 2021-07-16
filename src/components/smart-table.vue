@@ -80,13 +80,13 @@ import Preloader from '@/components/preloader.vue';
 })
 export default class SmartTable extends Vue {
   @Model('select', { type: [Array, Object], default: () => null })
-  selected!: any[];
+  selected!: unknown[];
 
   @Prop({ type: Array as PropType<SmartTableHeader[]>, default: [] })
   headers!: SmartTableHeader[];
 
   @Prop({ type: Array, default: () => [] })
-  source!: any[];
+  source!: unknown[];
 
   @Prop({ type: Boolean, default: false })
   hover!: boolean;
@@ -107,14 +107,14 @@ export default class SmartTable extends Vue {
   bindKey!: string;
 
   @Watch('source', { immediate: true })
-  onSourceChange(val: any[]): void {
+  onSourceChange(val: unknown[]): void {
     this.selector.setSource(val);
 
     this.toScrollTop();
   }
 
   @Watch('selected', { immediate: true })
-  onSelectedChange(val: any[]): void {
+  onSelectedChange(val: unknown[]): void {
     if (val) {
       this.selector.setSelected(val);
     }

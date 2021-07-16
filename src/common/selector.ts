@@ -1,13 +1,13 @@
 interface SelectorConstructor {
-  source?: any[];
-  selected?: any[];
-  afterSelect?: (selected: any[]) => void;
+  source?: unknown[];
+  selected?: unknown[];
+  afterSelect?: (selected: unknown[]) => void;
 }
 
 export default class Selector {
-  source: any[] = [];
+  source: unknown[] = [];
 
-  selected: any[] = [];
+  selected: unknown[] = [];
 
   private selectedMap: Map<unknown, true> = new Map();
 
@@ -23,11 +23,11 @@ export default class Selector {
     this.afterSelect = afterSelect;
   }
 
-  setSource(source: any[]): void {
+  setSource(source: unknown[]): void {
     this.source = source;
   }
 
-  setSelected(selected: any[]): void {
+  setSelected(selected: unknown[]): void {
     this.selected = selected;
 
     this.selectedMap = new Map();
