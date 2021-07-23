@@ -23,8 +23,9 @@
                 }"
                 :key="header.key"
                 :data-key="header.key"
+                :data-sort="!!header.sort"
               >
-                <span>{{ header.label }}</span>
+                <smart-table-th :sort="sort" :header="header" @update:sort="applySort" />
               </th>
             </template>
           </tr>
@@ -66,13 +67,16 @@
 import { PropType } from 'vue';
 import { Component, Model, Prop, Vue, Watch } from 'vue-property-decorator';
 import { SmartTableHeader } from '@/interfaces/smart-table.interface';
+import Sort from '@/common/sort';
 import Selector from '@/common/selector';
+import SmartTableTh from '@/components/smart-table-th.vue';
 import Scrollbar from '@/components/scrollbar.vue';
 import Checkbox from '@/components/checkbox.vue';
 import Preloader from '@/components/preloader.vue';
 
 @Component({
   components: {
+    SmartTableTh,
     Scrollbar,
     Checkbox,
     Preloader,
@@ -87,6 +91,9 @@ export default class SmartTable extends Vue {
 
   @Prop({ type: Array, default: () => [] })
   source!: unknown[];
+
+  @Prop({ type: Object as PropType<Sort | null>, default: null })
+  sort!: Sort | null;
 
   @Prop({ type: Boolean, default: false })
   hover!: boolean;
@@ -126,14 +133,16 @@ export default class SmartTable extends Vue {
     },
   });
 
+  theadHeight = 0;
+
   get showEmptyText(): boolean {
     return !(this.source.length || this.loading);
   }
 
-  get theadHeight(): number {
+  mounted(): void {
     const elem = this.$refs?.thead as HTMLElement;
 
-    return elem?.clientHeight || 0;
+    this.theadHeight = elem?.clientHeight || 0;
   }
 
   toScrollTop(): void {
@@ -152,6 +161,10 @@ export default class SmartTable extends Vue {
     if (!stop) {
       this.$emit('navigate', item);
     }
+  }
+
+  applySort(value: unknown): void {
+    this.$emit('update:sort', value);
   }
 
   private findBySelector(srcTarget: Element, target: Element, selectors: string | string[]): boolean {

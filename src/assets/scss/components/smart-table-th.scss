@@ -1,0 +1,29 @@
+.smart-table-th {
+  color: inherit;
+  font-weight: inherit;
+  text-transform: inherit;
+  font-size: inherit;
+  display: inline-flex;
+  align-items: center;
+  user-select: none;
+
+  &--sortable {
+    cursor: pointer;
+  }
+
+  &__text {
+    &, & + .smart-table-th__icon-sort * {
+      transition: color .15s ease-in-out;
+    }
+
+    &--active {
+      &, & + .smart-table-th__icon-sort .active {
+        color: $colorBlueLight;
+      }
+    }
+  }
+
+  &__icon-sort {
+    margin-left: 6px;
+  }
+}

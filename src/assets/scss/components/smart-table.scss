@@ -1,9 +1,22 @@
 @mixin smart-table-cell-width($value) {
-  width: $value + 7px + 7px;
+  $width: $value + 7px * 2;
+  $width-sort: $width + 14px;
+  $width-extreme: $width + 3px;
+  $width-sort-extreme: $width-extreme + 14px;
+
+  width: $width;
+
+  &[data-sort=true] {
+    width: $width-sort;
+  }
 
   &:last-child,
   &:first-child {
-    width: $value +7px + 10px;
+    width: $width-extreme;
+
+    &[data-sort=true] {
+      width: $width-sort-extreme;
+    }
   }
 }
 
@@ -146,7 +159,7 @@
     tbody th,
     tbody td {
       word-break: break-word;
-      min-height: 48px;
+      height: 48px;
       padding-top: 6px;
       padding-bottom: 6px;
       font-size: 14px;
@@ -154,9 +167,5 @@
       box-shadow: inset 0 -1px 0 $colorGray17;
       //border-bottom: 1px solid $colorGray17;
     }
-  }
-
-  .bar {
-    @extend %bar;
   }
 }

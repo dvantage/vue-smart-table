@@ -3,4 +3,5 @@ export interface SmartTableHeader {
   key: string;
   width?: 'fit-content' | string;
   preventDefault?: boolean;
+  sort?: boolean | string;
 }
