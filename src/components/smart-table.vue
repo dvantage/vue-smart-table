@@ -154,6 +154,10 @@ export default class SmartTable extends Vue {
   }
 
   navigate(e: Event, item: unknown): void {
+    if (window.getSelection()!.type === 'Range') {
+      return;
+    }
+
     const selectorsExclude = ['button', 'a', 'label', '.prevent-default'];
     const nativeElement = this.$el;
     const stop = this.findBySelector(nativeElement, e.target as Element, selectorsExclude);
