@@ -1,4 +1,4 @@
-@mixin smart-table-cell-width($value) {
+@mixin smart-table-cell-width($value, $sortable: true) {
   $width: $value + 7px * 2;
   $width-sort: $width + 14px;
   $width-extreme: $width + 3px;
@@ -6,16 +6,20 @@
 
   width: $width;
 
-  &[data-sort=true] {
-    width: $width-sort;
+  @if $sortable {
+    &[data-sort=true] {
+      width: $width-sort;
+    }
   }
 
   &:last-child,
   &:first-child {
     width: $width-extreme;
 
-    &[data-sort=true] {
-      width: $width-sort-extreme;
+    @if $sortable {
+      &[data-sort=true] {
+        width: $width-sort-extreme;
+      }
     }
   }
 }
