@@ -7,7 +7,7 @@
       'smart-table--source': source.length,
     }"
   >
-    <scrollbar class="smart-table__wrapper" ref="wrapper">
+    <div class="smart-table__header">
       <table>
         <thead v-if="headers" ref="thead">
           <tr>
@@ -30,25 +30,35 @@
             </template>
           </tr>
         </thead>
-        <tbody v-if="!showEmptyText">
-          <template v-for="(row, i) in source">
-            <tr
-              :key="row[bindKey] || row"
-              :class="{ 'smart-table__navigator': navigation, 'smart-table__selected': selector.checkSelect(row) }"
-              @click="navigate($event, row)"
-            >
-              <td class="smart-table__selector prevent-default" v-if="selected">
-                <checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
-              </td>
-              <template v-for="col in headers">
-                <td :class="{ 'prevent-default': col.preventDefault }" :key="col.key">
-                  <slot :name="col.key" :item="row" :index="i" />
-                </td>
-              </template>
-            </tr>
-          </template>
-        </tbody>
       </table>
+    </div>
+    <scrollbar class="smart-table__wrapper" ref="scrollbar">
+      <virtual-scroll
+        ref="wrapper"
+        container-tag="table"
+        content-tag="tbody"
+        :scroller="scroller"
+        :items="source"
+        :item-size="48"
+        :disabled="!virtualScrollEnabled"
+      >
+        <template slot-scope="{ item: row, index: i }">
+          <tr
+            :key="row[bindKey] || i"
+            :class="{ 'smart-table__navigator': navigation, 'smart-table__selected': selector.checkSelect(row) }"
+            @click="navigate($event, row)"
+          >
+            <td class="smart-table__selector prevent-default" v-if="selected">
+              <checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
+            </td>
+            <template v-for="col in headers">
+              <td :class="{ 'prevent-default': col.preventDefault }" :key="col.key">
+                <slot :name="col.key" :item="row" :index="i" />
+              </td>
+            </template>
+          </tr>
+        </template>
+      </virtual-scroll>
 
       <transition name="fade">
         <div class="smart-table__empty" v-if="showEmptyText">
@@ -71,6 +81,7 @@ import Sort from '@/common/sort';
 import Selector from '@/common/selector';
 import SmartTableTh from '@/components/smart-table-th.vue';
 import Scrollbar from '@/components/scrollbar.vue';
+import VirtualScroll from '@/components/virtual-scroll.vue';
 import Checkbox from '@/components/checkbox.vue';
 import Preloader from '@/components/preloader.vue';
 
@@ -78,6 +89,7 @@ import Preloader from '@/components/preloader.vue';
   components: {
     SmartTableTh,
     Scrollbar,
+    VirtualScroll,
     Checkbox,
     Preloader,
   },
@@ -117,7 +129,7 @@ export default class SmartTable extends Vue {
   onSourceChange(val: unknown[]): void {
     this.selector.setSource(val);
 
-    this.toScrollTop();
+    this.scrollToTop();
   }
 
   @Watch('selected', { immediate: true })
@@ -135,21 +147,32 @@ export default class SmartTable extends Vue {
 
   theadHeight = 0;
 
+  scroller: Element | null = null;
+
+  get virtualScrollEnabled(): boolean {
+    return this.source.length >= 100;
+  }
+
   get showEmptyText(): boolean {
     return !(this.source.length || this.loading);
   }
 
   mounted(): void {
-    const elem = this.$refs?.thead as HTMLElement;
-
-    this.theadHeight = elem?.clientHeight || 0;
+    this.getScroller();
+    this.cloneHeader();
   }
 
-  toScrollTop(): void {
-    const wrapper = this.$refs.wrapper as HTMLElement;
+  getScroller(): void {
+    const scrollbar = this.$refs.scrollbar as Scrollbar;
 
-    if (wrapper) {
-      wrapper.scrollTop = 0;
+    this.scroller = scrollbar?.scrollElement;
+  }
+
+  scrollToTop(): void {
+    const scrollbar = this.$refs.scrollbar as Scrollbar;
+
+    if (scrollbar) {
+      scrollbar.scrollToTop();
     }
   }
 
@@ -169,6 +192,24 @@ export default class SmartTable extends Vue {
 
   applySort(value: unknown): void {
     this.$emit('update:sort', value);
+  }
+
+  // TODO syncing scrolls
+  // TODO syncing sizes
+  private cloneHeader(): void {
+    const header = this.$refs.thead as HTMLElement;
+
+    if (!header) {
+      return;
+    }
+
+    const wrapper = (this.$refs.wrapper as VirtualScroll).$el as HTMLElement;
+    const height = header.clientHeight;
+    const table = this.scroller?.querySelector('table');
+    const clone = header.cloneNode(true);
+
+    wrapper.style.marginTop = `-${height}px`;
+    table!.prepend(clone);
   }
 
   private findBySelector(srcTarget: Element, target: Element, selectors: string | string[]): boolean {
