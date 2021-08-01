@@ -12,4 +12,8 @@ export default class Sort {
     // eslint-disable-next-line camelcase
     this.sort_dir = sort_dir;
   }
+
+  static checkValidDir(value: unknown): value is Sort['sort_dir'] {
+    return value === 'ASC' || value === 'DESC';
+  }
 }
