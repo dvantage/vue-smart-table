@@ -1,5 +1,5 @@
 <template>
-  <div ref="element">
+  <div class="simplebar">
     <div class="simplebar-wrapper">
       <div class="simplebar-height-auto-observer-wrapper">
         <div class="simplebar-height-auto-observer" />
@@ -40,16 +40,12 @@ import SimpleBar from 'simplebar';
 export default class Scrollbar extends Vue {
   simpleBar!: SimpleBar;
 
-  get element(): HTMLElement {
-    return this.$refs.element as HTMLElement;
-  }
-
   get scrollElement(): Element {
     return this.simpleBar?.getScrollElement();
   }
 
   mounted(): void {
-    this.simpleBar = new SimpleBar(this.element);
+    this.simpleBar = new SimpleBar(this.$el as HTMLElement);
   }
 
   destroyed(): void {

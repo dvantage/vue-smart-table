@@ -75,7 +75,7 @@
 
 <script lang="ts">
 import { PropType } from 'vue';
-import { Component, Model, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Model, Prop, Ref, Vue, Watch } from 'vue-property-decorator';
 import { SmartTableHeader } from '@/interfaces/smart-table.interface';
 import Sort from '@/common/sort';
 import Selector from '@/common/selector';
@@ -125,6 +125,12 @@ export default class SmartTable extends Vue {
   @Prop({ type: String, default: '' })
   bindKey!: string;
 
+  @Ref() wrapper!: VirtualScroll;
+
+  @Ref() thead!: HTMLElement;
+
+  @Ref() scrollbar!: Scrollbar;
+
   @Watch('source', { immediate: true })
   onSourceChange(val: unknown[]): void {
     this.selector.setSource(val);
@@ -163,16 +169,12 @@ export default class SmartTable extends Vue {
   }
 
   getScroller(): void {
-    const scrollbar = this.$refs.scrollbar as Scrollbar;
-
-    this.scroller = scrollbar?.scrollElement;
+    this.scroller = this.scrollbar?.scrollElement;
   }
 
   scrollToTop(): void {
-    const scrollbar = this.$refs.scrollbar as Scrollbar;
-
-    if (scrollbar) {
-      scrollbar.scrollToTop();
+    if (this.scrollbar) {
+      this.scrollbar.scrollToTop();
     }
   }
 
@@ -197,16 +199,14 @@ export default class SmartTable extends Vue {
   // TODO syncing scrolls
   // TODO syncing sizes
   private cloneHeader(): void {
-    const header = this.$refs.thead as HTMLElement;
-
-    if (!header) {
+    if (!this.thead) {
       return;
     }
 
-    const wrapper = (this.$refs.wrapper as VirtualScroll).$el as HTMLElement;
-    const height = header.clientHeight;
+    const wrapper = this.wrapper.$el as HTMLElement;
+    const height = this.thead.clientHeight;
     const table = this.scroller?.querySelector('table');
-    const clone = header.cloneNode(true);
+    const clone = this.thead.cloneNode(true);
 
     wrapper.style.marginTop = `-${height}px`;
     table!.prepend(clone);
