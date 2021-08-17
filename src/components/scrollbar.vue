@@ -52,6 +52,10 @@ export default class Scrollbar extends Vue {
     this.simpleBar.unMount();
   }
 
+  recalculate(): void {
+    this.simpleBar.recalculate();
+  }
+
   scrollToTop(): void {
     this.simpleBar.getScrollElement().scrollTop = 0;
   }
