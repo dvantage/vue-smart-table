@@ -12,7 +12,7 @@
         <thead v-if="headers" ref="thead">
           <tr>
             <th class="smart-table__selector" v-if="selected">
-              <checkbox :model-value="!!selector.length" minus @change="selector.toggleSelectAll($event)" />
+              <control-checkbox :model-value="!!selector.length" minus @change="selector.toggleSelectAll($event)" />
             </th>
             <template v-for="header in headers">
               <th
@@ -49,7 +49,7 @@
             @click="navigate($event, row)"
           >
             <td class="smart-table__selector prevent-default" v-if="selected">
-              <checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
+              <control-checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
             </td>
             <template v-for="col in headers">
               <td :class="{ 'prevent-default': col.preventDefault }" :key="col.key" :data-key="col.key">
@@ -82,7 +82,7 @@ import Selector from '@/common/selector';
 import SmartTableTh from '@/components/smart-table-th.vue';
 import Scrollbar from '@/components/scrollbar.vue';
 import VirtualScroll from '@/components/virtual-scroll.vue';
-import Checkbox from '@/components/checkbox.vue';
+import ControlCheckbox from '@/components/forms/controls/control-checkbox.vue';
 import Preloader from '@/components/preloader.vue';
 
 @Component({
@@ -90,7 +90,7 @@ import Preloader from '@/components/preloader.vue';
     SmartTableTh,
     Scrollbar,
     VirtualScroll,
-    Checkbox,
+    ControlCheckbox,
     Preloader,
   },
 })
