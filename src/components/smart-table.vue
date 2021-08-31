@@ -25,7 +25,7 @@
                 :data-key="header.key"
                 :data-sort="!!header.sort"
               >
-                <smart-table-th :sort="sort" :header="header" @update:sort="applySort" />
+                <smart-table-th :class="header.classes" :sort="sort" :header="header" @update:sort="applySort" />
               </th>
             </template>
           </tr>
@@ -65,11 +65,11 @@
           {{ textEmpty }}
         </div>
       </transition>
-    </scrollbar>
 
-    <transition name="fade">
-      <preloader class="smart-table__preloader" :style="{ top: `${theadHeight}px` }" v-if="loading" type="circle" />
-    </transition>
+      <transition name="fade">
+        <preloader class="smart-table__preloader" v-if="loading" type="circle" />
+      </transition>
+    </scrollbar>
   </div>
 </template>
 
@@ -150,8 +150,6 @@ export default class SmartTable extends Vue {
       this.$emit('select', selected);
     },
   });
-
-  theadHeight = 0;
 
   scroller: Element | null = null;
 
