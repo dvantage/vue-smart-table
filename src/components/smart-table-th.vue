@@ -1,6 +1,7 @@
 <template>
   <component
     :is="sortable ? 'button' : 'span'"
+    :type="sortable ? 'button' : null"
     class="smart-table-th"
     :class="{ 'smart-table-th--sortable': sortable }"
     @click="sorting"
