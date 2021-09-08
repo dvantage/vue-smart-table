@@ -9,12 +9,12 @@
   >
     <div class="smart-table__header">
       <table>
-        <thead v-if="headers" ref="thead">
+        <thead v-if="headersVisible.length" ref="thead">
           <tr>
             <th class="smart-table__selector" v-if="selected">
               <control-checkbox :model-value="!!selector.length" minus @change="selector.toggleSelectAll($event)" />
             </th>
-            <template v-for="header in headers">
+            <template v-for="(header, i) in headersVisible">
               <th
                 :class="{ 'smart-table__fit-content': header.width === 'fit-content' }"
                 :style="{
@@ -24,8 +24,17 @@
                 :key="header.key"
                 :data-key="header.key"
                 :data-sort="!!header.sort"
+                :data-search="searchable && headersVisible.length - 1 === i"
               >
-                <smart-table-th :class="header.classes" :sort="sort" :header="header" @update:sort="applySort" />
+                <smart-table-th
+                  :class="header.classes"
+                  :header="header"
+                  :sort="sort"
+                  :search="search"
+                  :searchable="searchable && headersVisible.length - 1 === i"
+                  @update:sort="applySort"
+                  @update:search="applySearch"
+                />
               </th>
             </template>
           </tr>
@@ -51,7 +60,7 @@
             <td class="smart-table__selector prevent-default" v-if="selected">
               <control-checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
             </td>
-            <template v-for="col in headers">
+            <template v-for="col in headersVisible">
               <td :class="{ 'prevent-default': col.preventDefault }" :key="col.key" :data-key="col.key">
                 <slot :name="col.key" :item="row" :index="i" />
               </td>
@@ -107,6 +116,9 @@ export default class SmartTable extends Vue {
   @Prop({ type: Object as PropType<Sort | null>, default: null })
   sort!: Sort | null;
 
+  @Prop({ type: String, default: '' })
+  search!: string;
+
   @Prop({ type: Boolean, default: false })
   hover!: boolean;
 
@@ -118,6 +130,9 @@ export default class SmartTable extends Vue {
 
   @Prop({ type: Boolean, default: false })
   fixed!: boolean;
+
+  @Prop({ type: Boolean, default: false })
+  searchable!: boolean;
 
   @Prop({ type: String, default: 'No results' })
   textEmpty!: string;
@@ -153,8 +168,12 @@ export default class SmartTable extends Vue {
 
   scroller: Element | null = null;
 
+  get headersVisible(): SmartTableHeader[] {
+    return this.headers.filter((item) => !item.hidden);
+  }
+
   get virtualScrollEnabled(): boolean {
-    return this.source.length >= 100;
+    return this.source.length >= 500;
   }
 
   get showEmptyText(): boolean {
@@ -192,6 +211,10 @@ export default class SmartTable extends Vue {
 
   applySort(value: unknown): void {
     this.$emit('update:sort', value);
+  }
+
+  applySearch(value: string): void {
+    this.$emit('update:search', value);
   }
 
   // TODO syncing scrolls

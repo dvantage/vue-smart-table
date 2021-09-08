@@ -1,15 +1,24 @@
 .smart-table-th {
-  color: inherit;
-  font-weight: inherit;
-  text-transform: inherit;
-  font-size: inherit;
-  display: inline-flex;
-  line-height: inherit;
+  display: flex;
   align-items: center;
-  user-select: none;
 
-  &--sortable {
+  &__control {
+    color: inherit;
+    font-weight: inherit;
+    text-transform: inherit;
+    font-size: inherit;
+    display: inline-flex;
+    line-height: inherit;
+    align-items: center;
+    user-select: none;
+  }
+
+  &--sortable &__control {
     cursor: pointer;
+  }
+
+  &__searchable &__control {
+    margin-right: 6px;
   }
 
   &__text {
@@ -26,5 +35,79 @@
 
   &__icon-sort {
     margin-left: 6px;
+  }
+
+  &__search-wrapper {
+    position: relative;
+    width: 16px;
+    height: 16px;
+    margin-left: auto;
+  }
+
+  &__search-panel {
+    position: absolute;
+    top: -11px;
+    bottom: -11px;
+    right: -10px;
+    display: flex;
+    padding: 0 12px;
+    align-items: center;
+    border-radius: 6px;
+    transition: background-color .15s ease-in-out;
+
+    &--active {
+      background-color: $colorGray9;
+    }
+  }
+
+  &__search-panel--active &__search-control {
+    width: 150px;
+  }
+
+  &__search-panel--active &__search-btn {
+    transform: translate3d(0, 0, 0);
+  }
+
+  &__search-btn {
+    transition: .15s ease-in-out;
+    transition-property: transform, color;
+    transform: translate3d(2px, 0, 0);
+
+    &:hover,
+    &--active {
+      color: $white-secondary;
+    }
+  }
+
+  &__search-control {
+    will-change: width;
+    display: flex;
+    align-items: center;
+    width: 0;
+    overflow: hidden;
+    transition: width .15s ease-in-out;
+  }
+
+  &__search-input {
+    width: 100%;
+    height: 100%;
+    margin-left: 14px;
+    margin-right: 12px;
+    flex-grow: 1;
+    color: $white;
+  }
+
+  &__search-cancel {
+    @include button-variant($colorGray, $colorGray);
+
+    width: 16px;
+    height: 16px;
+    flex-shrink: 0;
+    color: $colorGray9;
+
+    svg {
+      width: 6px;
+      height: 6px;
+    }
   }
 }

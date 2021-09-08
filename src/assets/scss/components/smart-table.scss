@@ -1,8 +1,10 @@
-@mixin smart-table-cell-width($value, $sortable: true) {
+@mixin smart-table-cell-width($value, $sortable: true, $searchable: true) {
   $width: $value + 7px * 2;
   $width-sort: $width + 14px;
   $width-extreme: $width + 3px;
   $width-sort-extreme: $width-extreme + 14px;
+  $width-search: $width-extreme + 22px;
+  $width-search-sort: $width-sort-extreme + 22px;
 
   width: $width;
 
@@ -19,6 +21,18 @@
     @if $sortable {
       &[data-sort=true] {
         width: $width-sort-extreme;
+      }
+    }
+
+    @if $searchable {
+      &[data-search=true] {
+        width: $width-search;
+      }
+
+      @if $sortable {
+        &[data-sort=true][data-search=true] {
+          width: $width-search-sort;
+        }
       }
     }
   }

@@ -40,12 +40,40 @@ import SimpleBar from 'simplebar';
 export default class Scrollbar extends Vue {
   simpleBar!: SimpleBar;
 
+  // lastActivatedPosition: { scrollTop: number; scrollLeft: number } = {
+  //   scrollTop: 0,
+  //   scrollLeft: 0,
+  // };
+
   get scrollElement(): Element {
     return this.simpleBar?.getScrollElement();
   }
 
   mounted(): void {
     this.simpleBar = new SimpleBar(this.$el as HTMLElement);
+  }
+
+  activated(): void {
+    // this.simpleBar = new SimpleBar(this.$el as HTMLElement);
+    //
+    // const scrollElement = this.simpleBar.getScrollElement();
+    //
+    // if (scrollElement) {
+    //   scrollElement.scrollTop = this.lastActivatedPosition.scrollTop;
+    //   scrollElement.scrollLeft = this.lastActivatedPosition.scrollLeft;
+    //
+    //   console.log('activated: ', this.lastActivatedPosition);
+    // }
+  }
+
+  deactivated(): void {
+    // const scrollElement = this.simpleBar.getScrollElement();
+    //
+    // if (scrollElement) {
+    //   const { scrollTop, scrollLeft } = scrollElement;
+    //
+    //   this.lastActivatedPosition = { scrollTop, scrollLeft };
+    // }
   }
 
   destroyed(): void {
@@ -57,7 +85,11 @@ export default class Scrollbar extends Vue {
   }
 
   scrollToTop(): void {
-    this.simpleBar.getScrollElement().scrollTop = 0;
+    const scrollElement = this.simpleBar.getScrollElement();
+
+    if (scrollElement) {
+      scrollElement.scrollTop = 0;
+    }
   }
 }
 </script>

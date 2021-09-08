@@ -5,4 +5,5 @@ export interface SmartTableHeader {
   preventDefault?: boolean;
   sort?: boolean | string;
   classes?: string;
+  hidden?: boolean;
 }
