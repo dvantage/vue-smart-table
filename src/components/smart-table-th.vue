@@ -32,6 +32,7 @@
 
         <div class="smart-table-th__search-control">
           <input
+            v-input="['letterEn', 'space', 'number']"
             type="text"
             class="smart-table-th__search-input"
             placeholder="Search"
@@ -61,6 +62,7 @@ import ButtonBase from '@/components/buttons/button-base.vue';
 import IconSort from '@/components-icon/icon-sort.vue';
 import IconSearch from '@/components-icon/icon-search.vue';
 import IconTimes from '@/components-icon/icon-times.vue';
+import Input from '@/directives/input';
 
 @Component({
   components: {
@@ -68,6 +70,9 @@ import IconTimes from '@/components-icon/icon-times.vue';
     IconSort,
     IconSearch,
     IconTimes,
+  },
+  directives: {
+    Input,
   },
 })
 export default class SmartTableTh extends Vue {
