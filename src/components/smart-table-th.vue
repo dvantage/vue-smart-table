@@ -9,7 +9,7 @@
       :type="sortable ? 'button' : null"
       @click="sorting"
     >
-      <span class="smart-table-th__text" :class="{ 'smart-table-th__text--active': sorter.value }">
+      <span class="smart-table-th__text" :class="[header.classes, { 'smart-table-th__text--active': sorter.value }]">
         {{ header.label }}
       </span>
 

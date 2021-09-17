@@ -27,7 +27,6 @@
                 :data-search="searchable && headersVisible.length - 1 === i"
               >
                 <smart-table-th
-                  :class="header.classes"
                   :header="header"
                   :sort="sort"
                   :search="search"

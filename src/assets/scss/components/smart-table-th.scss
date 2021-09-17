@@ -3,11 +3,11 @@
   align-items: center;
 
   &__control {
+    display: flex;
     color: inherit;
     font-weight: inherit;
     text-transform: inherit;
     font-size: inherit;
-    display: inline-flex;
     line-height: inherit;
     align-items: center;
     user-select: none;
@@ -34,6 +34,7 @@
   }
 
   &__icon-sort {
+    flex-shrink: 0;
     margin-left: 6px;
   }
 
