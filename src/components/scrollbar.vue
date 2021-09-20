@@ -33,11 +33,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Vue } from 'vue-property-decorator';
+import { Component, Prop, Vue } from 'vue-property-decorator';
 import SimpleBar from 'simplebar';
 
 @Component({})
 export default class Scrollbar extends Vue {
+  @Prop({ type: Boolean, default: false })
+  horizontalOnly!: boolean;
+
   simpleBar!: SimpleBar;
 
   // lastActivatedPosition: { scrollTop: number; scrollLeft: number } = {
@@ -45,12 +48,16 @@ export default class Scrollbar extends Vue {
   //   scrollLeft: 0,
   // };
 
-  get scrollElement(): Element {
+  get scrollElement(): HTMLElement {
     return this.simpleBar?.getScrollElement();
   }
 
   mounted(): void {
     this.simpleBar = new SimpleBar(this.$el as HTMLElement);
+
+    if (this.horizontalOnly) {
+      this.scrollElement.addEventListener('wheel', this.handleWheelX);
+    }
   }
 
   activated(): void {
@@ -78,10 +85,16 @@ export default class Scrollbar extends Vue {
 
   destroyed(): void {
     this.simpleBar.unMount();
+    this.scrollElement.removeEventListener('wheel', this.handleWheelX);
   }
 
   recalculate(): void {
     this.simpleBar.recalculate();
+  }
+
+  handleWheelX(e: WheelEvent): void {
+    e.preventDefault();
+    this.scrollElement.scrollLeft += e.deltaY;
   }
 
   scrollToTop(): void {
