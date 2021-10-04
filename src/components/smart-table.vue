@@ -75,7 +75,7 @@
       </transition>
 
       <transition name="fade">
-        <preloader class="smart-table__preloader" v-if="loading" type="circle" />
+        <preloader class="smart-table__preloader" v-if="loading" type="circle" :style="preloaderStyles" />
       </transition>
     </scrollbar>
   </div>
@@ -167,6 +167,12 @@ export default class SmartTable extends Vue {
 
   scroller: Element | null = null;
 
+  preloaderStyles: { height?: string } = {};
+
+  // preloaderObserver = new ResizeObserver((entries) => {
+  //   this.setPreloaderStyles(entries[0].contentRect.height);
+  // });
+
   get headersVisible(): SmartTableHeader[] {
     return this.headers.filter((item) => !item.hidden);
   }
@@ -182,6 +188,10 @@ export default class SmartTable extends Vue {
   mounted(): void {
     this.getScroller();
     this.cloneHeader();
+  }
+
+  destroyed(): void {
+    // this.preloaderObserver.disconnect();
   }
 
   getScroller(): void {
@@ -250,5 +260,23 @@ export default class SmartTable extends Vue {
 
     return this.findBySelector(srcTarget, parentTarget, selectors);
   }
+  //
+  // setPreloaderStyles(): void {
+  //   const wrapper = this.scrollbar.$el;
+  //
+  //   this.preloaderStyles = { height: `${wrapper.clientHeight}px` };
+  // }
+  //
+  // onPreloaderEnter(): void {
+  //   this.setPreloaderStyles();
+  //
+  //   window.addEventListener('resize', this.setPreloaderStyles, false);
+  //   // this.preloaderObserver.observe(this.scrollbar?.$el);
+  // }
+  //
+  // onPreloaderLeave(): void {
+  //   window.removeEventListener('resize', this.setPreloaderStyles, false);
+  //   // this.preloaderObserver.unobserve(this.scrollbar?.$el);
+  // }
 }
 </script>
