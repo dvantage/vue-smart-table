@@ -42,10 +42,11 @@
   position: relative;
   display: flex;
   flex-direction: column;
+  min-height: 150px;
 
-  &:not(&--source) {
-    min-height: 200px;
-  }
+  //&:not(&--source) {
+  //  min-height: 200px;
+  //}
 
   &__selected,
   &--hover table tbody tr:hover {
