@@ -40,7 +40,7 @@
         </thead>
       </table>
     </div>
-    <scrollbar class="smart-table__wrapper" ref="scrollbar">
+    <scrollbar class="smart-table__body" ref="scrollbar">
       <virtual-scroll
         ref="wrapper"
         container-tag="table"
