@@ -1,5 +1,5 @@
 <template>
-  <div class="virtual-scroll" :style="viewportStyle">
+  <div class="virtual-scroll" :class="{ 'virtual-scroll--scrolling': isScrolling }" :style="viewportStyle">
     <component :is="containerTag">
       <slot name="before" />
 
@@ -16,6 +16,7 @@
 
 <script lang="ts">
 import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import Timer from '@/common/timer';
 
 @Component({})
 export default class VirtualScroll extends Vue {
@@ -46,11 +47,15 @@ export default class VirtualScroll extends Vue {
     }
   }
 
+  isScrolling = false;
+
+  scrollTimer!: Timer;
+
   scrollTop = 0;
 
   scrollerHeight = 0;
 
-  nodePadding = 3;
+  nodePadding = 2;
 
   resizeObserver = new ResizeObserver(() => {
     this.calcScrollerHeight();
@@ -61,7 +66,7 @@ export default class VirtualScroll extends Vue {
   }
 
   get startIndex(): number {
-    const startNode = Math.floor(this.scrollTop / this.itemSize) - this.nodePadding;
+    const startNode = Math.round(this.scrollTop / this.itemSize) - this.nodePadding;
     return Math.max(0, startNode);
   }
 
@@ -88,7 +93,7 @@ export default class VirtualScroll extends Vue {
 
   mounted(): void {
     if (!this.disabled) {
-      this.init();
+      this.$nextTick().then(this.init);
     }
   }
 
@@ -97,15 +102,13 @@ export default class VirtualScroll extends Vue {
   }
 
   init(): void {
-    setTimeout(() => {
-      this.scroller.addEventListener('scroll', this.handleScroll, { passive: true });
-      this.calcScrollerHeight();
-      this.listenResize();
-    });
+    this.scroller.addEventListener('scroll', this.onScroll, { passive: true });
+    this.calcScrollerHeight();
+    this.listenResize();
   }
 
   destroy(): void {
-    this.scroller.removeEventListener('scroll', this.handleScroll);
+    this.scroller.removeEventListener('scroll', this.onScroll);
 
     this.unListenResize();
   }
@@ -122,10 +125,19 @@ export default class VirtualScroll extends Vue {
     this.resizeObserver.disconnect();
   }
 
-  handleScroll(): void {
-    requestAnimationFrame(() => {
-      this.scrollTop = this.scroller.scrollTop;
-    });
+  setScrollTop(): void {
+    this.scrollTop = this.scroller.scrollTop;
+  }
+
+  onScroll(): void {
+    this.isScrolling = true;
+    this.scrollTimer?.destroy();
+
+    this.scrollTimer = new Timer(() => {
+      this.isScrolling = false;
+    }, 500);
+
+    requestAnimationFrame(this.setScrollTop);
   }
 }
 </script>

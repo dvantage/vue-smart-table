@@ -1,3 +1,5 @@
+import Pure from '@/decorators/pure.decorator';
+
 export default class Timer {
   timerId!: ReturnType<typeof setTimeout>;
 
@@ -30,5 +32,20 @@ export default class Timer {
 
   destroy(): void {
     clearTimeout(this.timerId);
+  }
+
+  @Pure({ primitive: true })
+  static hours(value: number): number {
+    return value * Timer.minutes(60);
+  }
+
+  @Pure({ primitive: true })
+  static minutes(value: number): number {
+    return value * Timer.seconds(60);
+  }
+
+  @Pure({ primitive: true })
+  static seconds(value: number): number {
+    return value * 1000;
   }
 }

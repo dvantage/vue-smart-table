@@ -52,7 +52,7 @@
       >
         <template slot-scope="{ item: row, index: i }">
           <tr
-            :key="row[bindKey] || i"
+            :data-rowid="row[bindKey] || i"
             :class="{ 'smart-table__navigator': navigation, 'smart-table__selected': selector.checkSelect(row) }"
             @click="navigate($event, row)"
           >
@@ -185,12 +185,12 @@ export default class SmartTable extends Vue {
   }
 
   getScroller(): void {
-    this.scroller = this.scrollbar?.scrollElement;
+    this.scroller = this.scrollbar?.scrollElement || this.scrollbar;
   }
 
   scrollToTop(): void {
-    if (this.scrollbar) {
-      this.scrollbar.scrollToTop();
+    if (this.scroller) {
+      this.scroller.scrollTop = 0;
     }
   }
 
@@ -232,6 +232,7 @@ export default class SmartTable extends Vue {
     table!.prepend(clone);
   }
 
+  // TODO create global method
   private findBySelector(srcTarget: Element, target: Element, selectors: string | string[]): boolean {
     const listSelectors = Array.isArray(selectors) ? selectors : [selectors];
 
