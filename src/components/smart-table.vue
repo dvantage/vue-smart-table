@@ -139,6 +139,9 @@ export default class SmartTable extends Vue {
   @Prop({ type: String, default: '' })
   bindKey!: string;
 
+  @Prop({ type: Number, default: 25 })
+  staticItems!: number;
+
   @Ref() wrapper!: VirtualScroll;
 
   @Ref() thead!: HTMLElement;
@@ -172,7 +175,7 @@ export default class SmartTable extends Vue {
   }
 
   get virtualScrollEnabled(): boolean {
-    return this.source.length >= 10;
+    return this.source.length >= this.staticItems;
   }
 
   get showEmptyText(): boolean {

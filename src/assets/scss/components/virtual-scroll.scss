@@ -1,7 +1,11 @@
 .virtual-scroll {
   &--scrolling {
-    &, * {
-      pointer-events: none;
+    &,
+    *,
+    *::before,
+    *::after {
+      pointer-events: none !important;
+      transition: none !important;
     }
   }
 }

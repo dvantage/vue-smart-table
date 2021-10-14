@@ -16,6 +16,7 @@
 
 <script lang="ts">
 import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import throttle from 'lodash.throttle';
 import Timer from '@/common/timer';
 
 @Component({})
@@ -37,6 +38,11 @@ export default class VirtualScroll extends Vue {
 
   @Prop({ type: Boolean, default: false })
   disabled!: boolean;
+
+  @Watch('items')
+  onChangeItems(): void {
+    this.setScrollTop();
+  }
 
   @Watch('disabled')
   onChangeDisabled(value: boolean): void {
@@ -60,6 +66,8 @@ export default class VirtualScroll extends Vue {
   resizeObserver = new ResizeObserver(() => {
     this.calcScrollerHeight();
   });
+
+  throttleHandleScrolling = throttle(this.handleScrolling, 400);
 
   get viewportHeight(): number {
     return this.items.length * this.itemSize;
@@ -129,15 +137,22 @@ export default class VirtualScroll extends Vue {
     this.scrollTop = this.scroller.scrollTop;
   }
 
-  onScroll(): void {
+  handleScrolling(): void {
     this.isScrolling = true;
     this.scrollTimer?.destroy();
 
     this.scrollTimer = new Timer(() => {
       this.isScrolling = false;
     }, 500);
+  }
 
+  onScroll(): void {
+    this.throttleHandleScrolling();
     requestAnimationFrame(this.setScrollTop);
+  }
+
+  scroll(): void {
+    this.scroller.scrollTop = 0;
   }
 }
 </script>
