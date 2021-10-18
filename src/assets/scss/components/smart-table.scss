@@ -1,4 +1,4 @@
-@mixin smart-table-cell-width($value, $sortable: true, $searchable: true) {
+@function smart-table-cell-get-widths($value) {
   $width: $value + 7px * 2;
   $width-sort: $width + 14px;
   $width-extreme: $width + 3px;
@@ -6,32 +6,96 @@
   $width-search: $width-extreme + 22px;
   $width-search-sort: $width-sort-extreme + 22px;
 
-  width: $width;
+  @return (
+    def: $value + 7px * 2, // padding th, td
+    sort: $width + 14px, // sort icon size
+    extreme: $width + 3px, // for last and first th, td
+    sort-extreme: $width-extreme + 14px, // width sort
+    search: $width-extreme + 22px, // search icon size
+    search-sort: $width-sort-extreme + 22px, // width sort icon size, just last
+  );
+}
+
+@mixin smart-table-cell-width($value, $sortable: true, $searchable: true) {
+  $map-width: smart-table-cell-get-widths($value);
+
+  width: map-get($map-width, def);
 
   @if $sortable {
     &[data-sort=true] {
-      width: $width-sort;
+      width: map-get($map-width, sort);
     }
   }
 
   &:last-child,
   &:first-child {
-    width: $width-extreme;
+    width: map-get($map-width, extreme);
 
     @if $sortable {
       &[data-sort=true] {
-        width: $width-sort-extreme;
+        width: map-get($map-width, sort-extreme);
       }
     }
 
     @if $searchable {
       &[data-search=true] {
-        width: $width-search;
+        width: map-get($map-width, search);
       }
 
       @if $sortable {
         &[data-sort=true][data-search=true] {
-          width: $width-search-sort;
+          width: map-get($map-width, search-sort);
+        }
+      }
+    }
+  }
+}
+
+@mixin smart-table-cell-width-range-value($min-width, $max-width, $min-size, $max-size) {
+  $min-size: if(map-has-key($breakpoints, $min-size), map-get($breakpoints, $min-size), $min-size);
+  $max-size: if(map-has-key($breakpoints, $max-size), map-get($breakpoints, $max-size), $max-size);
+
+  width: range-value($min-width, $max-width, $min-size, $max-size);
+
+  @media screen and (max-width: $min-size) {
+    width: $min-width;
+  }
+
+  @media screen and (min-width: $max-size) {
+    width: $max-width;
+  }
+}
+
+@mixin smart-table-cell-width-range($min-width, $max-width, $min-size, $max-size, $sortable: true, $searchable: true) {
+  $map-min-width: smart-table-cell-get-widths($min-width);
+  $map-max-width: smart-table-cell-get-widths($max-width);
+
+  @include smart-table-cell-width-range-value(map-get($map-min-width, def), map-get($map-max-width, def), $min-size, $max-size);
+
+  @if $sortable {
+    &[data-sort=true] {
+      @include smart-table-cell-width-range-value(map-get($map-min-width, sort), map-get($map-max-width, sort), $min-size, $max-size);
+    }
+  }
+
+  &:last-child,
+  &:first-child {
+    @include smart-table-cell-width-range-value(map-get($map-min-width, extreme), map-get($map-max-width, extreme), $min-size, $max-size);
+
+    @if $sortable {
+      &[data-sort=true] {
+        @include smart-table-cell-width-range-value(map-get($map-min-width, sort-extreme), map-get($map-max-width, sort-extreme), $min-size, $max-size);
+      }
+    }
+
+    @if $searchable {
+      &[data-search=true] {
+        @include smart-table-cell-width-range-value(map-get($map-min-width, search), map-get($map-max-width, search), $min-size, $max-size);
+      }
+
+      @if $sortable {
+        &[data-sort=true][data-search=true] {
+          @include smart-table-cell-width-range-value(map-get($map-min-width, search-sort), map-get($map-max-width, search-sort), $min-size, $max-size);
         }
       }
     }
