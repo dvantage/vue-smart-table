@@ -7,7 +7,7 @@
       'smart-table--source': source.length,
     }"
   >
-    <div class="smart-table__header">
+    <div class="smart-table__header" ref="header">
       <table>
         <thead v-if="headersVisible.length" ref="thead">
           <tr>
@@ -145,6 +145,8 @@ export default class SmartTable extends Vue {
 
   @Ref() wrapper!: VirtualScroll;
 
+  @Ref() header!: HTMLElement;
+
   @Ref() thead!: HTMLElement;
 
   @Ref() scrollbar!: Scrollbar;
@@ -186,6 +188,11 @@ export default class SmartTable extends Vue {
   mounted(): void {
     this.getScroller();
     this.cloneHeader();
+    this.syncScrolls();
+  }
+
+  destroyed(): void {
+    this.unSyncScrolls();
   }
 
   getScroller(): void {
@@ -220,9 +227,34 @@ export default class SmartTable extends Vue {
     this.$emit('update:search', value);
   }
 
-  // TODO syncing scrolls
-  // TODO syncing sizes
+  private syncScrolls(): void {
+    this.header?.addEventListener('scroll', this.onSyncScrollHeader, { passive: true });
+    this.scroller?.addEventListener('scroll', this.onSyncScrollBody, { passive: true });
+  }
+
+  private onSyncScrollHeader(): void {
+    requestAnimationFrame(() => {
+      if (this.scroller && this.header) {
+        this.scroller.scrollLeft = this.header.scrollLeft;
+      }
+    });
+  }
+
+  private onSyncScrollBody(): void {
+    requestAnimationFrame(() => {
+      if (this.header && this.scroller) {
+        this.header.scrollLeft = this.scroller.scrollLeft;
+      }
+    });
+  }
+
+  private unSyncScrolls(): void {
+    this.header?.removeEventListener('scroll', this.onSyncScrollHeader);
+    this.scroller?.removeEventListener('scroll', this.onSyncScrollBody);
+  }
+
   private cloneHeader(): void {
+    // Recommend synchronizing the sizes when the table is not fixed. Use ResizeObserver.
     if (!this.thead) {
       return;
     }
