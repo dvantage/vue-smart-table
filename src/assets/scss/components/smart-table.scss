@@ -128,8 +128,7 @@
   }
 
   &__header {
-    position: sticky;
-    top: 55px;
+    @extend .sticky-top;
     z-index: 1;
     overflow-x: auto;
     overflow-x: overlay;

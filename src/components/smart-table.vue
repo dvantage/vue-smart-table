@@ -85,6 +85,7 @@
 import { PropType } from 'vue';
 import { Component, Model, Prop, Ref, Vue, Watch } from 'vue-property-decorator';
 import { SmartTableHeader } from '@/interfaces/smart-table.interface';
+import { findBySelector } from '@/common/helper';
 import Sort from '@/common/sort';
 import Selector from '@/common/selector';
 import SmartTableTh from '@/components/smart-table-th.vue';
@@ -204,7 +205,7 @@ export default class SmartTable extends Vue {
 
     const selectorsExclude = ['button', 'a', 'label', '.prevent-default'];
     const nativeElement = this.$el;
-    const stop = this.findBySelector(nativeElement, e.target as Element, selectorsExclude);
+    const stop = findBySelector(nativeElement, e.target as Element, selectorsExclude);
 
     if (!stop) {
       this.$emit('navigate', item);
@@ -233,26 +234,6 @@ export default class SmartTable extends Vue {
 
     wrapper.style.marginTop = `-${height}px`;
     table!.prepend(clone);
-  }
-
-  // TODO create global method
-  private findBySelector(srcTarget: Element, target: Element, selectors: string | string[]): boolean {
-    const listSelectors = Array.isArray(selectors) ? selectors : [selectors];
-
-    if (target === srcTarget) {
-      return false;
-    }
-
-    // eslint-disable-next-line no-restricted-syntax
-    for (const selector of listSelectors) {
-      if (!target || target.matches(selector)) {
-        return true;
-      }
-    }
-
-    const parentTarget = target.parentNode as HTMLElement;
-
-    return this.findBySelector(srcTarget, parentTarget, selectors);
   }
 }
 </script>
