@@ -40,8 +40,9 @@ export default class VirtualScroll extends Vue {
   disabled!: boolean;
 
   @Watch('items')
-  onChangeItems(): void {
-    this.setScrollTop();
+  @Watch('itemSize')
+  onChangeItemsAndItemSize(): void {
+    this.calcStartIndex();
   }
 
   @Watch('disabled')
@@ -53,6 +54,8 @@ export default class VirtualScroll extends Vue {
     }
   }
 
+  readonly nodePadding = 2;
+
   isScrolling = false;
 
   scrollTimer!: Timer;
@@ -61,7 +64,7 @@ export default class VirtualScroll extends Vue {
 
   scrollerHeight = 0;
 
-  nodePadding = 2;
+  startIndex = 0;
 
   resizeObserver = new ResizeObserver(() => {
     this.calcScrollerHeight();
@@ -71,11 +74,6 @@ export default class VirtualScroll extends Vue {
 
   get viewportHeight(): number {
     return this.items.length * this.itemSize;
-  }
-
-  get startIndex(): number {
-    const startNode = Math.round(this.scrollTop / this.itemSize) - this.nodePadding;
-    return Math.max(0, startNode);
   }
 
   get visibleNodeCount(): number {
@@ -133,8 +131,15 @@ export default class VirtualScroll extends Vue {
     this.resizeObserver.disconnect();
   }
 
-  setScrollTop(): void {
+  calcStartIndex(): void {
     this.scrollTop = this.scroller.scrollTop;
+
+    const startNode = Math.round(this.scrollTop / this.itemSize) - this.nodePadding;
+    const startIndex = Math.max(0, startNode);
+
+    if (this.startIndex !== startIndex) {
+      this.startIndex = startIndex;
+    }
   }
 
   handleScrolling(): void {
@@ -148,11 +153,7 @@ export default class VirtualScroll extends Vue {
 
   onScroll(): void {
     this.throttleHandleScrolling();
-    requestAnimationFrame(this.setScrollTop);
-  }
-
-  scroll(): void {
-    this.scroller.scrollTop = 0;
+    requestAnimationFrame(this.calcStartIndex);
   }
 }
 </script>
