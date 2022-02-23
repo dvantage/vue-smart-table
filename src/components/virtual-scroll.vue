@@ -5,7 +5,7 @@
 
       <component :is="contentTag" :style="spacerStyle">
         <template v-for="(item, i) in visibleItems">
-          <slot :item="item" :index="i" />
+          <slot :item="item" :index="i" :scroller="scroller" />
         </template>
       </component>
 
@@ -15,12 +15,13 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, Vue, Watch } from 'vue-property-decorator';
+import { Component, Prop, ProvideReactive, Vue, Watch } from 'vue-property-decorator';
 import throttle from 'lodash.throttle';
 import Timer from '@/common/timer';
 
 @Component({})
 export default class VirtualScroll extends Vue {
+  @ProvideReactive('scroller')
   @Prop({ type: Element, default: null })
   scroller!: Element;
 

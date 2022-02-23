@@ -50,7 +50,7 @@
         :item-size="48"
         :disabled="!virtualScrollEnabled"
       >
-        <template slot-scope="{ item: row, index: i }">
+        <template slot-scope="{ item: row, index: i, scroller }">
           <tr
             :data-rowid="row[bindKey] || i"
             :class="{ 'smart-table__navigator': navigation, 'smart-table__selected': selector.checkSelect(row) }"
@@ -60,8 +60,8 @@
               <control-checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
             </td>
             <template v-for="col in headersVisible">
-              <td :class="{ 'prevent-default': col.preventDefault }" :key="`${col.key}`" :data-key="col.key">
-                <slot :name="col.key" :item="row" :index="i" />
+              <td :class="{ 'prevent-default': col.preventDefault }" :key="col.key" :data-key="col.key">
+                <slot :name="col.key" :item="row" :index="i" :scroller="scroller" />
               </td>
             </template>
           </tr>
