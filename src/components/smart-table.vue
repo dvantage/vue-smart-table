@@ -60,7 +60,7 @@
               <control-checkbox :model-value="selector.checkSelect(row)" @change="selector.toggleSelect($event, row)" />
             </td>
             <template v-for="col in headersVisible">
-              <td :class="{ 'prevent-default': col.preventDefault }" :key="col.key" :data-key="col.key">
+              <td :class="{ 'prevent-default': col.preventDefault }" :key="`${col.key}`" :data-key="col.key">
                 <slot :name="col.key" :item="row" :index="i" />
               </td>
             </template>
