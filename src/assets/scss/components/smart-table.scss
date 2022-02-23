@@ -171,8 +171,8 @@
   }
 
   &__selector {
-    line-height: 0;
-    vertical-align: middle;
+    line-height: 0 !important;
+    vertical-align: middle !important;
   }
 
   &__selector,
