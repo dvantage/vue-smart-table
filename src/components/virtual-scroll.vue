@@ -71,7 +71,9 @@ export default class VirtualScroll extends Vue {
     this.calcScrollerHeight();
   });
 
-  throttleHandleScrolling = throttle(this.handleScrolling, 400);
+  throttleHandleScrolling = throttle(this.handleScrolling, 50);
+
+  timerId!: ReturnType<typeof setTimeout>;
 
   get viewportHeight(): number {
     return this.items.length * this.itemSize;
@@ -144,12 +146,12 @@ export default class VirtualScroll extends Vue {
   }
 
   handleScrolling(): void {
+    clearTimeout(this.timerId);
     this.isScrolling = true;
-    this.scrollTimer?.destroy();
 
-    this.scrollTimer = new Timer(() => {
+    this.timerId = setTimeout(() => {
       this.isScrolling = false;
-    }, 500);
+    }, 100);
   }
 
   onScroll(): void {
