@@ -107,7 +107,7 @@ export default class SmartTable extends Vue {
   @Model('select', { type: [Array, Object], default: () => null })
   selected!: unknown[];
 
-  @Prop({ type: Array as PropType<SmartTableHeader[]>, default: [] })
+  @Prop({ type: Array as PropType<SmartTableHeader[]>, default: () => [] })
   headers!: SmartTableHeader[];
 
   @Prop({ type: Array, default: () => [] })
