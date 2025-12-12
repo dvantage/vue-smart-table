@@ -52,8 +52,13 @@
 }
 
 @mixin smart-table-cell-width-range-value($min-width, $max-width, $min-size, $max-size) {
-  $min-size: if(map-has-key($breakpoints, $min-size), map-get($breakpoints, $min-size), $min-size);
-  $max-size: if(map-has-key($breakpoints, $max-size), map-get($breakpoints, $max-size), $max-size);
+  @if map-has-key($breakpoints, $min-size) {
+    $min-size: map-get($breakpoints, $min-size);
+  }
+
+  @if map-has-key($breakpoints, $max-size) {
+    $max-size: map-get($breakpoints, $max-size);
+  }
 
   width: range-value($min-width, $max-width, $min-size, $max-size);
 
