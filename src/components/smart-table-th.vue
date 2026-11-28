@@ -13,26 +13,51 @@
         {{ header.label }}
       </span>
 
-      <icon-sort class="smart-table-th__icon-sort" v-if="sortable" :up="iconSortUp" :down="iconSortDown" />
+      <svg
+        class="smart-table-th__icon-sort"
+        v-if="sortable"
+        width="8"
+        height="16"
+        viewBox="0 0 8 16"
+        fill="none"
+        xmlns="http://www.w3.org/2000/svg"
+      >
+        <path
+          :class="{ active: iconSortUp }"
+          d="M8 11.4433L7.057 10.5L3.99867 13.613L0.943 10.5L8.24688e-08 11.4433L3.99867 15.5L8 11.4433Z"
+          fill="currentColor"
+        />
+        <path
+          :class="{ active: iconSortDown }"
+          d="M8 4.55667L7.057 5.5L3.99867 2.387L0.943 5.5L8.24688e-08 4.55667L3.99867 0.5L8 4.55667Z"
+          fill="currentColor"
+        />
+      </svg>
     </component>
 
     <div class="smart-table-th__search-wrapper" v-if="searchable">
       <div class="smart-table-th__search-panel" :class="{ 'smart-table-th__search-panel--active': shownSearch }">
-        <button-base
+        <button
+          type="button"
           class="smart-table-th__search-btn"
           :class="{ 'smart-table-th__search-btn--active': search && !shownSearch }"
-          :colored="false"
-          inline
           @click="showSearch"
         >
-          <template v-slot:icon>
-            <icon-search />
-          </template>
-        </button-base>
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path
+              d="M11.0312 9.82043H10.3895L10.1675 9.59845C10.9586 8.6823 11.4348 7.4917 11.4348 6.1881C11.4348 3.29031
+                 9.08589 0.941406 6.1881 0.941406C3.29031 0.941406 0.941406 3.29031 0.941406 6.1881C0.941406 9.08589
+                 3.29031 11.4348 6.1881 11.4348C7.4917 11.4348 8.6823 10.9586 9.59845 10.1716L9.82043
+                 10.3935V11.0312L13.8563 15.0591L15.0591 13.8563L11.0312 9.82043ZM6.1881 9.82043C4.18225
+                 9.82043 2.55577 8.19395 2.55577 6.1881C2.55577 4.18225 4.18225 2.55577 6.1881 2.55577C8.19395
+                 2.55577 9.82043 4.18225 9.82043 6.1881C9.82043 8.19395 8.19395 9.82043 6.1881 9.82043Z"
+              fill="currentColor"
+            />
+          </svg>
+        </button>
 
         <div class="smart-table-th__search-control">
           <input
-            v-input="['letterEn', 'space', 'number']"
             type="text"
             class="smart-table-th__search-input"
             placeholder="Search"
@@ -41,11 +66,26 @@
             @keypress.prevent.enter="hideSearch"
             @input="onInput"
           />
-          <button-base class="smart-table-th__search-cancel" :colored="false" circle @click="hideSearch">
-            <template v-slot:icon>
-              <icon-times bold />
-            </template>
-          </button-base>
+          <button type="button" class="smart-table-th__search-cancel" @click="hideSearch">
+            <svg width="22" height="22" viewBox="0 0 22 22" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path
+                d="M20.625 1.375L1.375 20.625"
+                stroke-width="3"
+                stroke="currentColor"
+                stroke-miterlimit="10"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+              <path
+                d="M1.375 1.375L20.625 20.625"
+                stroke-width="3"
+                stroke="currentColor"
+                stroke-miterlimit="10"
+                stroke-linecap="round"
+                stroke-linejoin="round"
+              />
+            </svg>
+          </button>
         </div>
       </div>
     </div>
@@ -53,29 +93,16 @@
 </template>
 
 <script lang="ts">
-import { PropType } from 'vue';
-import { Component, Prop, Ref, Vue, Watch } from 'vue-property-decorator';
-import { SmartTableHeader } from '@/interfaces/smart-table.interface';
-import Sort from '@/common/sort';
-import Sorter from '@/common/sorter';
-import ButtonBase from '@/components/buttons/button-base.vue';
-import IconSort from '@/components-icon/icon-sort.vue';
-import IconSearch from '@/components-icon/icon-search.vue';
-import IconTimes from '@/components-icon/icon-times.vue';
-import Input from '@/directives/input';
+import type { PropType } from 'vue';
+import { Component, Prop, Ref, Vue, Watch } from '@dvantage/vue-facing-decorator';
+import type { SmartTableHeader } from '../interfaces/smart-table.interface';
+import Sort from '../common/sort';
+import Sorter from '../common/sorter';
 
 @Component({
-  components: {
-    ButtonBase,
-    IconSort,
-    IconSearch,
-    IconTimes,
-  },
-  directives: {
-    Input,
-  },
+  emits: ['update:sort', 'update:search'],
 })
-export default class SmartTableTh extends Vue {
+class SmartTableTh extends Vue {
   @Prop({ type: Object as PropType<Sort | null>, default: null })
   sort!: Sort | null;
 
@@ -99,7 +126,7 @@ export default class SmartTableTh extends Vue {
 
   shownSearch = false;
 
-  searchTimer: any;
+  searchTimer: ReturnType<typeof setTimeout> | undefined;
 
   get sortable(): boolean {
     return !!this.header.sort;
@@ -119,6 +146,10 @@ export default class SmartTableTh extends Vue {
 
   get iconSortDown(): boolean {
     return this.checkIconSortActive('ASC');
+  }
+
+  beforeUnmount(): void {
+    clearTimeout(this.searchTimer);
   }
 
   sorting(): void {
@@ -158,4 +189,8 @@ export default class SmartTableTh extends Vue {
     this.doSearch(this.inputSearch.value);
   }
 }
+
+export default SmartTableTh;
 </script>
+
+<style lang="scss" src="../styles/smart-table-th.scss"></style>

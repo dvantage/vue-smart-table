@@ -4,8 +4,8 @@
       <slot name="before" />
 
       <component :is="contentTag" :style="spacerStyle">
-        <template v-for="(item, i) in visibleItems">
-          <slot :item="item" :index="i" :scroller="scroller" />
+        <template v-for="(item, offset) in visibleItems" :key="firstIndex + offset">
+          <slot :item="item" :index="firstIndex + offset" :scroller="scroller" />
         </template>
       </component>
 
@@ -15,15 +15,14 @@
 </template>
 
 <script lang="ts">
-import { Component, Prop, ProvideReactive, Vue, Watch } from 'vue-property-decorator';
+import { Component, Prop, Provide, Vue, Watch } from '@dvantage/vue-facing-decorator';
 import throttle from 'lodash.throttle';
-import Timer from '@/common/timer';
 
-@Component({})
-export default class VirtualScroll extends Vue {
-  @ProvideReactive('scroller')
+@Component()
+class VirtualScroll extends Vue {
+  @Provide('scroller')
   @Prop({ type: Element, default: null })
-  scroller!: Element;
+  scroller!: Element | null;
 
   @Prop({ type: String, default: 'div' })
   containerTag!: string;
@@ -55,11 +54,16 @@ export default class VirtualScroll extends Vue {
     }
   }
 
+  @Watch('scroller', { immediate: true })
+  onChangeScroller(): void {
+    if (!this.disabled) {
+      this.init();
+    }
+  }
+
   readonly nodePadding = 2;
 
   isScrolling = false;
-
-  scrollTimer!: Timer;
 
   scrollTop = 0;
 
@@ -67,13 +71,15 @@ export default class VirtualScroll extends Vue {
 
   startIndex = 0;
 
-  resizeObserver = new ResizeObserver(() => {
-    this.calcScrollerHeight();
-  });
+  resizeObserver: ResizeObserver | null = null;
 
-  throttleHandleScrolling = throttle(this.handleScrolling, 50);
+  throttleHandleScrolling!: () => void;
 
   timerId!: ReturnType<typeof setTimeout>;
+
+  get firstIndex(): number {
+    return this.disabled ? 0 : this.startIndex;
+  }
 
   get viewportHeight(): number {
     return this.items.length * this.itemSize;
@@ -100,41 +106,61 @@ export default class VirtualScroll extends Vue {
     return this.disabled ? null : { 'min-height': `${this.viewportHeight}px` };
   }
 
-  mounted(): void {
-    if (!this.disabled) {
-      this.$nextTick().then(this.init);
-    }
+  created(): void {
+    this.throttleHandleScrolling = throttle(this.handleScrolling, 50);
   }
 
-  beforeDestroy(): void {
+  beforeUnmount(): void {
     this.destroy();
   }
 
   init(): void {
+    if (!this.scroller) {
+      return;
+    }
+
     this.scroller.addEventListener('scroll', this.onScroll, { passive: true });
     this.calcScrollerHeight();
     this.listenResize();
   }
 
   destroy(): void {
+    if (!this.scroller) {
+      return;
+    }
+
     this.scroller.removeEventListener('scroll', this.onScroll);
 
     this.unListenResize();
   }
 
   calcScrollerHeight(): void {
-    this.scrollerHeight = this.scroller.clientHeight;
+    if (this.scroller) {
+      this.scrollerHeight = this.scroller.clientHeight;
+    }
   }
 
   listenResize(): void {
+    if (!this.scroller) {
+      return;
+    }
+
+    this.resizeObserver = new ResizeObserver(this.calcScrollerHeight);
     this.resizeObserver.observe(this.scroller);
   }
 
   unListenResize(): void {
-    this.resizeObserver.disconnect();
+    if (this.resizeObserver) {
+      this.resizeObserver.disconnect();
+      this.resizeObserver = null;
+    }
   }
 
   calcStartIndex(): void {
+    if (!this.scroller) {
+      return;
+    }
+
     this.scrollTop = this.scroller.scrollTop;
 
     const startNode = Math.round(this.scrollTop / this.itemSize) - this.nodePadding;
@@ -159,4 +185,8 @@ export default class VirtualScroll extends Vue {
     requestAnimationFrame(this.calcStartIndex);
   }
 }
+
+export default VirtualScroll;
 </script>
+
+<style lang="scss" src="../styles/virtual-scroll.scss"></style>

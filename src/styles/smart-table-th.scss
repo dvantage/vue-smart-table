@@ -1,15 +1,22 @@
 .smart-table-th {
+  --smart-table-th-active-color: #4aa4ff;
+  --smart-table-th-search-background: #2f2f2f;
+  --smart-table-th-search-color: #fff;
+  --smart-table-th-search-hover-color: rgba(255, 255, 255, 0.88);
+  --smart-table-th-search-cancel-background: #848484;
+
   display: flex;
   align-items: center;
 
   &__control {
     display: flex;
-    color: inherit;
-    font-weight: inherit;
-    text-transform: inherit;
-    font-size: inherit;
-    line-height: inherit;
     align-items: center;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    font: inherit;
+    text-transform: inherit;
     user-select: none;
   }
 
@@ -17,18 +24,20 @@
     cursor: pointer;
   }
 
-  &__searchable &__control {
+  &--searchable &__control {
     margin-right: 6px;
   }
 
   &__text {
-    &, & + .smart-table-th__icon-sort * {
-      transition: color .15s ease-in-out;
+    &,
+    & + .smart-table-th__icon-sort * {
+      transition: color 0.15s ease-in-out;
     }
 
     &--active {
-      &, & + .smart-table-th__icon-sort .active {
-        color: $colorBlueLight;
+      &,
+      & + .smart-table-th__icon-sort .active {
+        color: var(--smart-table-th-active-color);
       }
     }
   }
@@ -54,16 +63,16 @@
     display: flex;
     align-items: center;
     border-radius: 6px;
-    transition: background-color .15s ease-in-out;
+    transition: background-color 0.15s ease-in-out;
 
     &--active {
-      background-color: $colorGray9;
+      background-color: var(--smart-table-th-search-background);
     }
   }
 
   &__search-panel--active &__search-control {
     width: 150px;
-    max-width: 150px; // For safari
+    max-width: 150px;
   }
 
   &__search-panel--active &__search-btn {
@@ -71,13 +80,19 @@
   }
 
   &__search-btn {
-    transition: .15s ease-in-out;
+    display: flex;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: inherit;
+    cursor: pointer;
+    transition: 0.15s ease-in-out;
     transition-property: transform, color;
     transform: translate3d(2px, 0, 0);
 
     &:hover,
     &--active {
-      color: $white-secondary;
+      color: var(--smart-table-th-search-hover-color);
     }
   }
 
@@ -88,7 +103,7 @@
     width: 0;
     max-width: 0;
     overflow: hidden;
-    transition: .15s ease-in-out;
+    transition: 0.15s ease-in-out;
     transition-property: width, max-width;
   }
 
@@ -98,16 +113,25 @@
     margin-left: 14px;
     margin-right: 12px;
     flex-grow: 1;
-    color: $white;
+    border: 0;
+    background: none;
+    color: var(--smart-table-th-search-color);
+    outline: none;
   }
 
   &__search-cancel {
-    @include button-variant($colorGray, $colorGray);
-
+    display: flex;
+    align-items: center;
+    justify-content: center;
     width: 16px;
     height: 16px;
     flex-shrink: 0;
-    color: $colorGray9;
+    padding: 0;
+    border: 0;
+    border-radius: 50%;
+    color: var(--smart-table-th-search-background);
+    background-color: var(--smart-table-th-search-cancel-background);
+    cursor: pointer;
 
     svg {
       width: 6px;

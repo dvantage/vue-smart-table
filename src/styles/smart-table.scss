@@ -1,130 +1,23 @@
-@function smart-table-cell-get-widths($value) {
-  $width: $value + 7px * 2;
-  $width-sort: $width + 14px;
-  $width-extreme: $width + 3px;
-  $width-sort-extreme: $width-extreme + 14px;
-  $width-search: $width-extreme + 22px;
-  $width-search-sort: $width-sort-extreme + 22px;
-
-  @return (
-    def: $value + 7px * 2, // padding th, td
-    sort: $width + 14px, // sort icon size
-    extreme: $width + 3px, // for last and first th, td
-    sort-extreme: $width-extreme + 14px, // width sort
-    search: $width-extreme + 22px, // search icon size
-    search-sort: $width-sort-extreme + 22px, // width sort icon size, just last
-  );
-}
-
-@mixin smart-table-cell-width($value, $sortable: true, $searchable: true) {
-  $map-width: smart-table-cell-get-widths($value);
-
-  width: map-get($map-width, def);
-
-  @if $sortable {
-    &[data-sort=true] {
-      width: map-get($map-width, sort);
-    }
-  }
-
-  &:last-child,
-  &:first-child {
-    width: map-get($map-width, extreme);
-
-    @if $sortable {
-      &[data-sort=true] {
-        width: map-get($map-width, sort-extreme);
-      }
-    }
-
-    @if $searchable {
-      &[data-search=true] {
-        width: map-get($map-width, search);
-      }
-
-      @if $sortable {
-        &[data-sort=true][data-search=true] {
-          width: map-get($map-width, search-sort);
-        }
-      }
-    }
-  }
-}
-
-@mixin smart-table-cell-width-range-value($min-width, $max-width, $min-size, $max-size) {
-  @if map-has-key($breakpoints, $min-size) {
-    $min-size: map-get($breakpoints, $min-size);
-  }
-
-  @if map-has-key($breakpoints, $max-size) {
-    $max-size: map-get($breakpoints, $max-size);
-  }
-
-  width: range-value($min-width, $max-width, $min-size, $max-size);
-
-  @media screen and (max-width: $min-size) {
-    width: $min-width;
-  }
-
-  @media screen and (min-width: $max-size) {
-    width: $max-width;
-  }
-}
-
-@mixin smart-table-cell-width-range($min-width, $max-width, $min-size, $max-size, $sortable: true, $searchable: true) {
-  $map-min-width: smart-table-cell-get-widths($min-width);
-  $map-max-width: smart-table-cell-get-widths($max-width);
-
-  @include smart-table-cell-width-range-value(map-get($map-min-width, def), map-get($map-max-width, def), $min-size, $max-size);
-
-  @if $sortable {
-    &[data-sort=true] {
-      @include smart-table-cell-width-range-value(map-get($map-min-width, sort), map-get($map-max-width, sort), $min-size, $max-size);
-    }
-  }
-
-  &:last-child,
-  &:first-child {
-    @include smart-table-cell-width-range-value(map-get($map-min-width, extreme), map-get($map-max-width, extreme), $min-size, $max-size);
-
-    @if $sortable {
-      &[data-sort=true] {
-        @include smart-table-cell-width-range-value(map-get($map-min-width, sort-extreme), map-get($map-max-width, sort-extreme), $min-size, $max-size);
-      }
-    }
-
-    @if $searchable {
-      &[data-search=true] {
-        @include smart-table-cell-width-range-value(map-get($map-min-width, search), map-get($map-max-width, search), $min-size, $max-size);
-      }
-
-      @if $sortable {
-        &[data-sort=true][data-search=true] {
-          @include smart-table-cell-width-range-value(map-get($map-min-width, search-sort), map-get($map-max-width, search-sort), $min-size, $max-size);
-        }
-      }
-    }
-  }
-}
-
 .smart-table {
+  --smart-table-header-color: #777;
+  --smart-table-header-background: #202020;
+  --smart-table-cell-color: #848484;
+  --smart-table-row-border: #373737;
+  --smart-table-row-hover-color: rgba(255, 255, 255, 0.88);
+  --smart-table-row-hover-background: #1b1b1b;
+  --smart-table-preloader-background: rgba(19, 19, 19, 0.5);
+  --smart-table-spinner-color: #4aa4ff;
+
   position: relative;
   display: flex;
   flex-direction: column;
   min-height: 150px;
 
-  //&:not(&--source) {
-  //  min-height: 200px;
-  //}
-
   &__selected,
   &--hover table tbody tr:hover {
     td {
-      &, .text-link {
-        color: $white-secondary;
-      }
-
-      background-color: $colorBlack12;
+      color: var(--smart-table-row-hover-color);
+      background-color: var(--smart-table-row-hover-background);
     }
   }
 
@@ -133,11 +26,11 @@
   }
 
   &__header {
-    @extend .sticky-top;
+    position: sticky;
+    top: 0;
     z-index: 1;
+    padding-right: var(--smart-table-scrollbar-width);
     overflow-x: auto;
-    overflow-x: overlay;
-
     -ms-overflow-style: none;
     scrollbar-width: none;
 
@@ -150,6 +43,7 @@
   &__body {
     position: relative;
     overflow: auto;
+    overflow-anchor: none;
     display: flex;
     flex-direction: column;
     flex: 1 0 0;
@@ -158,20 +52,6 @@
       opacity: 0;
       visibility: hidden;
       pointer-events: none;
-    }
-
-    &[data-simplebar="init"] {
-      overflow: visible;
-
-      .simplebar-wrapper {
-        flex: 1 0 0;
-      }
-
-      .simplebar-content {
-        height: 100%;
-        display: flex;
-        flex-direction: column;
-      }
     }
   }
 
@@ -193,7 +73,8 @@
     cursor: pointer;
   }
 
-  &__empty {
+  &__empty,
+  &__preloader {
     position: absolute;
     left: 0;
     top: 0;
@@ -205,7 +86,17 @@
   }
 
   &__preloader {
-    background-color: rgba($colorBlack, .5);
+    z-index: 2;
+    background-color: var(--smart-table-preloader-background);
+  }
+
+  &__spinner {
+    width: 28px;
+    height: 28px;
+    border: 3px solid var(--smart-table-spinner-color);
+    border-right-color: transparent;
+    border-radius: 50%;
+    animation: smart-table-spin 0.8s linear infinite;
   }
 
   table {
@@ -216,16 +107,14 @@
     border-collapse: separate;
     transform-style: preserve-3d;
 
-    th, td {
+    th,
+    td {
       vertical-align: middle;
       text-align: left;
       padding: 11px 7px;
-      transition: .15s ease-in-out;
+      color: var(--smart-table-cell-color);
+      transition: 0.15s ease-in-out;
       transition-property: background-color, color;
-
-      &, .text-link {
-        color: $colorGray;
-      }
 
       &:first-child {
         padding-left: 10px;
@@ -238,17 +127,13 @@
 
     thead th,
     thead td {
-      color: $colorGray7;
-      background-color: $colorBlack1;
-    }
-
-    thead th,
-    thead td {
       font-weight: 600;
       font-size: 10px;
       line-height: 15px;
       text-transform: uppercase;
       white-space: nowrap;
+      color: var(--smart-table-header-color);
+      background-color: var(--smart-table-header-background);
 
       &:first-child {
         border-top-left-radius: 6px;
@@ -281,7 +166,13 @@
       padding-bottom: 4px;
       font-size: 14px;
       line-height: 20px;
-      box-shadow: inset 0 -1px 0 $colorGray17;
+      box-shadow: inset 0 -1px 0 var(--smart-table-row-border);
     }
+  }
+}
+
+@keyframes smart-table-spin {
+  to {
+    transform: rotate(360deg);
   }
 }

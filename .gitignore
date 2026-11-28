@@ -1,0 +1,9 @@
+dist
+.DS_Store
+node_modules
+*.tgz
+
+# Editor directories and files
+.vscode
+.idea
+*.iml
